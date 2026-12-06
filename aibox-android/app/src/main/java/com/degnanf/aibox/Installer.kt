@@ -29,6 +29,8 @@ object Installer {
         val pi = ctx.packageManager.packageInstaller
         val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL)
         params.setAppPackageName(app.pkg)
+        // Con INSTALL_PACKAGES (priv-app) la instalacion es silenciosa; sin el, se pide confirmar.
+        params.setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED)
         val id = pi.createSession(params)
         pi.openSession(id).use { s ->
             file.inputStream().use { i -> s.openWrite("base.apk", 0, file.length()).use { o -> i.copyTo(o); s.fsync(o) } }
