@@ -569,6 +569,8 @@ call :c 0E "   [D] "&call :c 06 "COMBINACIONES DE BOTONES (recovery/download/fas
 echo.
 call :c 0E "   [E] "&call :c 06 "UTILIDADES RAPIDAS (ADB WiFi / captura)"
 echo.
+call :c 0E "   [F] "&call :c 06 "AI BOX / CARPLAY ANDROID 15 (apps, DPI, guia)"
+echo.
 call :c 0E "   [0] "&call :c 06 "VOLVER AL INICIO"
 echo.
 echo.
@@ -587,6 +589,7 @@ if /I "%t%"=="B" goto battdiag
 if /I "%t%"=="C" goto codesmenu
 if /I "%t%"=="D" goto btncombos
 if /I "%t%"=="E" goto utilmenu
+if /I "%t%"=="F" goto aiboxmenu
 if "%t%"=="0" goto inicio
 goto toolsadb
 
@@ -1791,6 +1794,140 @@ call :prc "LG - DOWNLOAD" "Vol+ y conecta el USB al PC"
 echo.
 pause
 goto btncombos
+
+:aiboxmenu
+cls
+echo.
+call :c 05 "     AI BOX / CARPLAY ANDROID 15  (Netflix, YouTube, tienda de apps)"
+echo.
+echo.
+call :c 0E "   [1] "&call :c 06 "INSTALAR TODAS LAS APK DE LA CARPETA AIBOX_APPS"
+echo.
+call :c 0E "   [2] "&call :c 06 "LISTAR APPS INSTALADAS POR EL USUARIO"
+echo.
+call :c 0E "   [3] "&call :c 06 "INFO DEL BOX (Android, modelo, pantalla, DPI)"
+echo.
+call :c 0E "   [4] "&call :c 06 "CAMBIAR DPI (tamano de interfaz) / RESTAURAR"
+echo.
+call :c 0E "   [5] "&call :c 06 "GUIA: Netflix, YouTube, tienda de apps, CarPlay inalambrico"
+echo.
+call :c 0E "   [0] "&call :c 06 "VOLVER"
+echo.
+echo.
+set "ab="
+set /p "ab=  ╚═════►  SELECCIONE UNA OPCION: "
+if "%ab%"=="1" goto aiboxinstall
+if "%ab%"=="2" goto aiboxlist
+if "%ab%"=="3" goto aiboxinfo
+if "%ab%"=="4" goto aiboxdpi
+if "%ab%"=="5" goto aiboxguide
+if "%ab%"=="0" goto toolsadb
+goto aiboxmenu
+
+:aiboxinstall
+cls
+call :estado
+if /I not "%DEVSTATE%"=="ADB" goto nodevadb
+call :pickdevice
+if errorlevel 1 goto nodevadb
+set "APPDIR=%~dp0AIBOX_APPS"
+if not exist "%APPDIR%\*.apk" (
+	mkdir "%APPDIR%" 2>nul
+	echo.
+	call :c 0C "  No hay APK en: %APPDIR%"
+	echo.
+	call :c 0E "  Copia ahi tus APK (Netflix, YouTube, tienda de apps, etc.) y reintenta."
+	echo.
+	pause
+	goto aiboxmenu
+)
+for %%f in ("%APPDIR%\*.apk") do (
+	echo.
+	call :c 0E "  Instalando: %%~nxf"
+	echo.
+	adb %ADBSEL% install -r "%%f"
+)
+echo.
+call :c 0A "  LISTO. Revisa arriba el resultado (Success / Failure) de cada APK."
+echo.
+pause
+goto aiboxmenu
+
+:aiboxlist
+cls
+call :estado
+if /I not "%DEVSTATE%"=="ADB" goto nodevadb
+call :pickdevice
+if errorlevel 1 goto nodevadb
+echo.
+adb %ADBSEL% shell pm list packages -3
+echo.
+pause
+goto aiboxmenu
+
+:aiboxinfo
+cls
+call :estado
+if /I not "%DEVSTATE%"=="ADB" goto nodevadb
+call :pickdevice
+if errorlevel 1 goto nodevadb
+echo.
+for %%p in (ro.product.model ro.build.version.release ro.build.version.sdk ro.product.cpu.abi) do (
+	call :c 0E "  %%p: "
+	adb %ADBSEL% shell getprop %%p
+)
+adb %ADBSEL% shell wm size
+adb %ADBSEL% shell wm density
+echo.
+pause
+goto aiboxmenu
+
+:aiboxdpi
+cls
+call :estado
+if /I not "%DEVSTATE%"=="ADB" goto nodevadb
+call :pickdevice
+if errorlevel 1 goto nodevadb
+echo.
+adb %ADBSEL% shell wm density
+echo.
+call :c 0E "  Escribe un DPI (ej. 160, 213, 240) o R para restaurar el original:"
+echo.
+set "DPI="
+set /p "DPI=  DPI: "
+if /I "%DPI%"=="R" (
+	adb %ADBSEL% shell wm density reset
+) else (
+	echo %DPI%| findstr /R "^[0-9][0-9][0-9]*$" >nul || (echo   Valor no valido. & pause & goto aiboxmenu)
+	adb %ADBSEL% shell wm density %DPI%
+)
+echo.
+call :c 0A "  COMANDO ENVIADO (si la pantalla queda mal, usa R para restaurar)"
+echo.
+pause
+goto aiboxmenu
+
+:aiboxguide
+cls
+echo.
+call :c 05 "     GUIA AI BOX / CARPLAY ANDROID 15"
+echo.
+echo.
+echo   * El box corre Android 15 y crea CarPlay/Android Auto inalambrico hacia el
+echo     coche; Netflix, YouTube y otras apps corren en el Android del box.
+echo   * TIENDA DE APPS: usa la tienda del box (Google Play si viene certificado)
+echo     o una tienda alternativa. Descarga el APK de la fuente OFICIAL de cada
+echo     app/tienda, copialo a AIBOX_APPS y usa la opcion [1].
+echo   * NETFLIX: HD/4K depende de la certificacion Widevine L1 del box. Con L3
+echo     suele verse en baja calidad. Instala solo desde fuentes oficiales.
+echo   * YOUTUBE: se instala igual; si falla, actualiza Android System WebView.
+echo   * Para activar ADB en el box: Ajustes - Acerca de - tocar 7 veces
+echo     "Numero de compilacion" - Opciones de desarrollador - Depuracion USB.
+echo   * Si no hay puerto de datos, usa ADB inalambrico (opcion E de este menu).
+echo   * Respeta la ley de trafico: no veas video mientras conduces.
+echo.
+pause
+goto aiboxmenu
 
 :utilmenu
 cls

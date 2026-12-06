@@ -5,6 +5,18 @@ Formato por versiones. El menú principal y el submenú **Herramientas ADB/FASTB
 
 ---
 
+## V1.3 — 2026-12-06
+
+### AI Box / CarPlay Android 15
+- Opción **14 → F**: submenú para AI Box (CarPlay/Android Auto inalámbrico con
+  Android 15, Netflix, YouTube, tienda de apps):
+  - Instala por lote todas las APK de la carpeta `AIBOX_APPS\`.
+  - Lista apps instaladas, info del box (Android, modelo, pantalla, DPI).
+  - Cambia el DPI (con opción de restaurar) y una guía rápida de uso.
+- No se incluyen APK de terceros: se copian a `AIBOX_APPS\` desde fuentes oficiales.
+
+---
+
 ## V1.2 — 2026-11-23
 
 ### Combinaciones de botones, utilidades rápidas y auto-chequeo
