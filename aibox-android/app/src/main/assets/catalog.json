@@ -1,0 +1,11 @@
+{
+  "apps": [
+    {
+      "name": "Ejemplo",
+      "package": "com.example.app",
+      "apkUrl": "https://example.com/ejemplo.apk",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "description": "Entrada de muestra: reemplazala por tus apps (URL HTTPS + SHA-256 del APK)"
+    }
+  ]
+}
