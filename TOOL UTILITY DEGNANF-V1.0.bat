@@ -1811,6 +1811,8 @@ call :c 0E "   [4] "&call :c 06 "CAMBIAR DPI (tamano de interfaz) / RESTAURAR"
 echo.
 call :c 0E "   [5] "&call :c 06 "GUIA: Netflix, YouTube, tienda de apps, CarPlay inalambrico"
 echo.
+call :c 0E "   [6] "&call :c 06 "DIAGNOSTICO DE INTEGRACION (chip, root, particiones) A .TXT"
+echo.
 call :c 0E "   [0] "&call :c 06 "VOLVER"
 echo.
 echo.
@@ -1821,6 +1823,7 @@ if "%ab%"=="2" goto aiboxlist
 if "%ab%"=="3" goto aiboxinfo
 if "%ab%"=="4" goto aiboxdpi
 if "%ab%"=="5" goto aiboxguide
+if "%ab%"=="6" goto aiboxdiag
 if "%ab%"=="0" goto toolsadb
 goto aiboxmenu
 
@@ -1903,6 +1906,41 @@ if /I "%DPI%"=="R" (
 )
 echo.
 call :c 0A "  COMANDO ENVIADO (si la pantalla queda mal, usa R para restaurar)"
+echo.
+pause
+goto aiboxmenu
+
+:aiboxdiag
+cls
+call :estado
+if /I not "%DEVSTATE%"=="ADB" goto nodevadb
+call :pickdevice
+if errorlevel 1 goto nodevadb
+set "TS=%date:~-4%-%date:~3,2%-%date:~0,2%_%time:~0,2%%time:~3,2%"
+set "TS=%TS: =0%"
+set "DF=%~dp0AIBOX_INFO_%TS%.txt"
+echo.
+call :c 0E "  Recolectando datos del box..."
+echo.
+echo === AI BOX DIAGNOSTICO === > "%DF%"
+for %%p in (ro.product.manufacturer ro.product.model ro.product.device ro.board.platform ro.hardware ro.soc.model ro.soc.manufacturer ro.build.version.release ro.build.version.sdk ro.build.type ro.build.tags ro.build.fingerprint ro.product.cpu.abi ro.debuggable ro.secure ro.boot.verifiedbootstate ro.boot.flash.locked ro.boot.dynamic_partitions ro.product.first_api_level ro.boot.slot_suffix) do (
+	echo %%p = >> "%DF%"
+	adb %ADBSEL% shell getprop %%p >> "%DF%"
+)
+echo --- id --- >> "%DF%"
+adb %ADBSEL% shell id >> "%DF%"
+echo --- su --- >> "%DF%"
+adb %ADBSEL% shell "which su; su -c id" >> "%DF%" 2>&1
+echo --- priv-app --- >> "%DF%"
+adb %ADBSEL% shell "ls -ld /product/priv-app /system/priv-app /system_ext/priv-app" >> "%DF%" 2>&1
+echo --- mounts --- >> "%DF%"
+adb %ADBSEL% shell "mount | grep -E ' /(system|product|vendor|system_ext) '" >> "%DF%" 2>&1
+echo --- apps relacionadas --- >> "%DF%"
+adb %ADBSEL% shell "pm list packages | grep -iE 'carplay|gearhead|zlink|autokit|carlink|launcher'" >> "%DF%" 2>&1
+echo.
+call :c 0A "  GUARDADO EN: "&echo %DF%
+echo.
+call :c 0E "  Pasame el contenido de ese archivo para ajustar la integracion."
 echo.
 pause
 goto aiboxmenu

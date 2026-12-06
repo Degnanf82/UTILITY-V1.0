@@ -13,6 +13,8 @@ Formato por versiones. El menú principal y el submenú **Herramientas ADB/FASTB
   - Instala por lote todas las APK de la carpeta `AIBOX_APPS\`.
   - Lista apps instaladas, info del box (Android, modelo, pantalla, DPI).
   - Cambia el DPI (con opción de restaurar) y una guía rápida de uso.
+- **14 → F → 6**: diagnóstico de integración (chip, root, particiones, apps de CarPlay) a `AIBOX_INFO_*.txt`.
+- Proyecto Android base en `aibox-android/` (launcher, tienda, integración priv-app en `rom/`).
 - No se incluyen APK de terceros: se copian a `AIBOX_APPS\` desde fuentes oficiales.
 
 ---
